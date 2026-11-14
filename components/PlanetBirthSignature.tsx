@@ -73,7 +73,7 @@ export default function PlanetBirthSignature({ pillars, result }: { pillars: any
         <div className="mt-8 rounded-3xl border border-blue-300/20 bg-[#122b47] p-6">
           <p className="text-sm uppercase tracking-widest text-[#91dfff]"><Bi en="Inner Character from Day Field" ko="일지로 살펴보는 내면 성향" /></p>
 
-          <h3 className="mt-3 text-3xl font-black text-[#91dfff]"><Bi en="Hidden Sky Energy converted into Ten Spirits" ko="지장간을 십성으로 풀어보기" /></h3>
+          <h3 className="mt-3 text-3xl font-black text-[#91dfff]"><Bi en="Your Hidden Strengths and Traits" ko="내면에 숨겨진 성격과 재능" /></h3>
 
           <div className="mt-5 grid gap-4 md:grid-cols-3">
             {dayBranchSpirits.map((s: any) => (

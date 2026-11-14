@@ -48,6 +48,7 @@ export default function Home() {
   const [gender, setGender] = useState("male")
   const [selectedPlan, setSelectedPlan] = useState("bronze")
   const [paidPlan, setPaidPlan] = useState("")
+  const [showMore, setShowMore] = useState(false)
   const [result, setResult] = useState<any>(null)
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
@@ -83,7 +84,7 @@ export default function Home() {
   const decode = async () => {
     setLoading(true)
     setError("")
-    setResult(null)
+    setShowMore(false)
 
     try {
       const [year, month, day] = birthDate.split("-").map(Number)
@@ -111,8 +112,16 @@ export default function Home() {
     }
   }
 
+  // The date field already defaults to today; use that same input for the first reading.
+  useEffect(() => {
+    void decode()
+    // Run once on page load; subsequent readings are triggered by the existing form.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const reset = () => {
     setResult(null)
+    setShowMore(false)
     setError("")
   }
 
@@ -124,8 +133,7 @@ export default function Home() {
     <main className="site-shell">
       <section>
         <div className="site-container">
-          {!result && <Landing birthDate={birthDate} birthTime={birthTime} gender={gender} loading={loading} visitorCount={visitorCount} setBirthDate={setBirthDate} setBirthTime={setBirthTime} setGender={setGender} decode={decode} />}
-          {result && <header className="site-header"><a href="/" className="brand"><span className="brand-mark">✧</span>kupfate.</a><button onClick={reset} className="nav-reading"><Bi en="New reading ↗" ko="다른 사주 보기" /></button></header>}
+          <Landing birthDate={birthDate} birthTime={birthTime} gender={gender} loading={loading} visitorCount={visitorCount} setBirthDate={setBirthDate} setBirthTime={setBirthTime} setGender={setGender} decode={decode} />
 
           {error && (
             <section className="mt-8 rounded-3xl border border-red-500 bg-[#302238] p-6">
@@ -134,90 +142,29 @@ export default function Home() {
             </section>
           )}
 
+          {!result && !error && <div className="kup-auto-loading" role="status"><Bi en="Preparing today's birth chart…" ko="오늘 날짜의 기본 명식을 계산하고 있습니다…" /></div>}
           {result && pillars && five && destiny && (
-            <section className="result-content">
-              <div className="rounded-t-3xl bg-[#102039]/95 p-8 shadow-xl">
-                <p className="text-sm uppercase tracking-[0.55em] text-[#72d9ff]"><Bi en="Free Destiny Signal Detected" ko="무료 사주 분석 결과" /></p>
-
-                <h1 className="mt-4 text-6xl font-black tracking-tight text-[#e9f4ff]">
-                  <Bi en={destiny.rarity} ko={({"COMMON STRUCTURE":"기본 기운 구조","CELESTIAL VARIANT":"집중된 기운 구조","EXTREME STRUCTURE":"강한 기운 구조","RARE STRUCTURE":"특징적인 기운 구조"} as Record<string,string>)[destiny.rarity]} />
-                </h1>
-
-                <div className="mt-8 rounded-2xl border border-[#397cba]/60 bg-[#142744] p-7">
-                  <p className="text-sm font-bold uppercase tracking-widest text-[#b3cce5]"><Bi en="LIFE CODE" ko="나의 라이프 코드" /></p>
-                  <p className="mt-3 text-5xl font-black tracking-wide text-[#9cdbff]">
-                    {destiny.lifeCode}
-                  </p>
+            <section className="result-content" aria-label="Your destiny reading">
+              <div className="kup-result-heading"><p className="kup-eyebrow">YOUR BIRTH CHART · FREE READING</p><h2><Bi en="Your Natural Energy" ko="나의 타고난 기운" /></h2><p><Bi en="Your birth chart and easy-to-read energy guide" ko="태어난 날짜로 보는 기본 명식과 쉬운 풀이" /></p></div>
+              <div className="kup-analysis-columns kup-equal-columns">
+                <div className="kup-analysis-col">
+                  <article className="kup-analysis-panel"><p className="kup-eyebrow">YOUR NATURAL STRENGTH</p><h3><Bi en="Your Energy Balance" ko="나의 기운 균형" /></h3><div className="kup-sample-life"><strong>{destiny.lifeCode}</strong><p><Bi en={destiny.rarityText} ko={({"COMMON STRUCTURE":"기본적인 균형 안에 나만의 특징이 담겨 있습니다.","CELESTIAL VARIANT":"특정 기운이 두드러져 뚜렷한 특징을 보입니다.","EXTREME STRUCTURE":"강한 기운이 장점과 주의할 점을 함께 만듭니다.","RARE STRUCTURE":"한 가지 기운이 나의 성향에 큰 영향을 줍니다."} as Record<string,string>)[destiny.rarity] || "나의 기운을 살펴봅니다."} /></p></div></article>
+                  <ZodiacAvatar pillar={pillars.year} result={result} />
+                  <CheonmunStarAnimal result={result} />
                 </div>
-
-                <p className="mt-8 max-w-5xl text-2xl font-semibold leading-10 text-[#f4f8ff]">
-                  <Bi en={destiny.rarityText} ko={({"COMMON STRUCTURE":"기본적인 균형 안에 당신만의 기운과 성향이 담겨 있습니다.","CELESTIAL VARIANT":"기운이 강하게 집중된 구조로, 뚜렷한 특징을 보여줍니다.","EXTREME STRUCTURE":"강한 기운이 영향력과 불균형의 가능성을 함께 만듭니다.","RARE STRUCTURE":"하나의 두드러진 기운이 전체 성향에 큰 영향을 줍니다."} as Record<string,string>)[destiny.rarity]} />
-                </p>
+                <div className="kup-analysis-col">
+                  <PlanetBirthSignature pillars={pillars} result={result} />
+                  <CosmicIdentity result={result} />
+                  <article className="kup-analysis-panel"><h3><Bi en="Your Birth Chart" ko="나의 타고난 기운표" /></h3><div className="kup-pillars">{["year","month","day","hour"].map(key=><div key={key}><span>{({year:"Year",month:"Month",day:"Day",hour:"Hour"} as Record<string,string>)[key]}</span><strong>{pillars[key].stem.symbol}{pillars[key].branch.symbol}</strong><small>{pillars[key].stem.element} / {pillars[key].branch.element}</small></div>)}</div></article>
+                  <article className="kup-analysis-panel"><h3><Bi en="Your Five Energies" ko="나를 이루는 다섯 기운" /></h3>{Object.entries(five).map(([name,value]:any)=><div className="kup-energy-sample" key={name}><span>{name} · {value}%</span><div><i className={energyColor[name] || "bg-blue-500"} style={{width:`${value}%`}}/></div></div>)}</article>
+                </div>
               </div>
-
-              <div className="grid gap-8 bg-[#0b1830]/95 p-8">
-                <ZodiacAvatar pillar={pillars.year} result={result} />
-
-                <CheonmunStarAnimal result={result} />
-
-                <PlanetBirthSignature pillars={pillars} result={result} />
-
-                <CosmicIdentity result={result} />
-
-                <MonthField result={result} />
-
-                <TenSpiritPlainReading result={result} />
-
-
-                <div className="grid gap-6 md:grid-cols-2">
-                  <DestinyScore result={result} />
-                  <DestinyCharacter result={result} />
-                </div>
-
-                <WealthRelationshipStyle result={result} />
-
-                <div>
-                  <h2 className="text-4xl font-black text-[#91dfff]"><Bi en="Four Pillars" ko="사주 명식 · 四柱" /></h2>
-
-                  <div className="mt-8 grid grid-cols-2 gap-7 md:grid-cols-4">
-                    {["year", "month", "day", "hour"].map((key) => {
-                      const p = pillars[key]
-                      return (
-                        <div key={key} className="rounded-2xl border border-[#345477] bg-[#102039] p-8 shadow-sm">
-                          <p className="text-sm uppercase tracking-widest text-[#b3cce5]"><Bi en={key} ko={({year:"년주",month:"월주",day:"일주",hour:"시주"} as Record<string,string>)[key]} /></p>
-                          <p className="mt-5 text-6xl font-black text-[#e9f4ff]">
-                            {p.stem.symbol}{p.branch.symbol}
-                          </p>
-                          <p className="mt-5 text-lg font-semibold text-[#e4efff]">
-                            {p.stem.element} / {p.branch.element}
-                          </p>
-                        </div>
-                      )
-                    })}
-                  </div>
-                </div>
-
-                <div className="rounded-3xl border border-[#345477] bg-[#102039] p-8 shadow-sm">
-                  <h2 className="text-4xl font-black text-[#72d9ff]"><Bi en="Five Energy Ratio" ko="오행 비율 · 五行" /></h2>
-
-                  <div className="mt-8 space-y-5">
-                    {Object.entries(five).map(([name, value]: any) => (
-                      <div key={name}>
-                        <div className="flex justify-between text-lg font-bold">
-                          <span><Bi en={name} ko={({Tree:"목 · T",Fire:"화 · F",Earth:"토 · E",Metal:"금 · M",Water:"수 · W"} as Record<string,string>)[name]} /></span>
-                          <span>{value}%</span>
-                        </div>
-                        <div className="mt-2 h-5 rounded-full bg-[#243b58]">
-                          <div
-                            className={`h-5 rounded-full ${energyColor[name] || "bg-blue-500"}`}
-                            style={{ width: `${value}%` }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
+              <div className="kup-payment-flow">
+                <button type="button" className="kup-more-button" aria-expanded={showMore} onClick={() => setShowMore(v => !v)}>
+                  <Bi en={showMore ? "Close detailed reading" : "See my detailed destiny · Bronze $5"} ko={showMore ? "상세 안내 닫기" : "내 운명 더 자세히 보기 · Bronze $5"} />
+                  <span aria-hidden="true">{showMore ? "−" : "↓"}</span>
+                </button>
+                {showMore && (
                 <div className="rounded-3xl border border-[#397cba]/50 bg-[#102039] p-8 shadow-sm">
                   <h2 className="text-4xl font-black text-[#9cdbff]"><Bi en="Unlock Full kupfate Report" ko="더 깊이 알아보는 나의 사주" /></h2>
 
@@ -226,7 +173,7 @@ export default function Home() {
                   <FounderPlatinumBanner />
 
                   <div className="mt-8 grid gap-5 md:grid-cols-4">
-                    {paidPlans.map((plan) => (
+                    {paidPlans.filter(plan => plan.id === "bronze").map((plan) => (
                       <button
                         key={plan.id}
                         onClick={() => setSelectedPlan(plan.id)}
@@ -273,6 +220,7 @@ export default function Home() {
                   </div>
                 </div>
 
+                )}
                 <ShareSignatureButton result={result} />
 
                 <button
