@@ -532,32 +532,96 @@ body { background: var(--kf-night); color: var(--kf-ivory); }
 .kup-sample-result{background:#101f33;color:#edf4ff}
 .kup-analysis-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch;margin:18px 0}
 .kup-analysis-col{display:flex;flex-direction:column;gap:12px;min-width:0}
-.kup-analysis-col>*{min-width:0;width:100%;margin:0;box-sizing:border-box}
-.kup-analysis-panel{background:#102039;border:1px solid #345778;border-radius:8px;padding:clamp(14px,2vw,24px);color:#edf4ff}
+.kup-analysis-columns > *,
+.kup-analysis-col > * {
+  min-width: 0;
+  margin: 0;
+}
+.kup-analysis-panel{border:1px solid #345778;border-radius:8px;padding:clamp(14px,2vw,24px);color:#edf4ff}
+.result-content > .kup-result-heading,
+.result-content > .kup-analysis-columns,
+.kup-analysis-columns > :not(.kup-analysis-col),
+.kup-analysis-col > * {
+  background-color: #000;
+}
+.kup-analysis-panel .kup-pillars > div {
+  background-color: #102039;
+}
 .kup-analysis-panel h3{font-size:clamp(18px,2vw,27px);font-weight:800;color:#91dfff;margin:8px 0 15px}
 .kup-analysis-panel p{line-height:1.6;color:#bdcbe0}
 .kup-result-heading{padding:20px 0 4px;color:#edf4ff}
 .kup-result-heading h2{font-size:clamp(26px,3vw,40px);font-weight:850;margin:8px 0}
 .kup-payment-flow{display:flex;flex-direction:column;gap:18px;padding:14px 0 30px;min-width:0}
-.kup-analysis-col .rounded-3xl,.kup-analysis-col .rounded-2xl{border-radius:8px}
-.kup-analysis-col .p-8{padding:clamp(14px,2vw,24px)}
-.kup-analysis-col .text-5xl{font-size:clamp(22px,2.5vw,36px)}
-.kup-analysis-col .text-4xl{font-size:clamp(20px,2.2vw,30px)}
-.kup-analysis-col .text-3xl{font-size:clamp(18px,2vw,26px)}
-.kup-analysis-col .text-2xl{font-size:clamp(16px,1.8vw,22px)}
-.kup-analysis-col .text-xl{font-size:clamp(14px,1.5vw,18px)}
-.kup-analysis-col .mt-8{margin-top:16px}
-.kup-analysis-col .gap-8{gap:12px}
-.kup-analysis-col .h-72{height:160px}
-.kup-analysis-col .md\:grid-cols-\[300px_1fr\]{grid-template-columns:minmax(100px,35%) minmax(0,1fr)}
+.kup-analysis-columns .rounded-3xl,.kup-analysis-columns .rounded-2xl{border-radius:8px}
+.kup-analysis-columns .p-8{padding:clamp(14px,2vw,24px)}
+.kup-analysis-columns .text-5xl{font-size:clamp(22px,2.5vw,36px)}
+.kup-analysis-columns .text-4xl{font-size:clamp(20px,2.2vw,30px)}
+.kup-analysis-columns .text-3xl{font-size:clamp(18px,2vw,26px)}
+.kup-analysis-columns .text-2xl{font-size:clamp(16px,1.8vw,22px)}
+.kup-analysis-columns .text-xl{font-size:clamp(14px,1.5vw,18px)}
+.kup-analysis-columns .mt-8{margin-top:16px}
+.kup-analysis-columns .gap-8{gap:12px}
+.kup-analysis-columns .h-72{height:160px}
+.kup-analysis-columns .md\:grid-cols-\[300px_1fr\]{grid-template-columns:minmax(100px,35%) minmax(0,1fr)}
 .kup-sample-grid,.kup-preview-grid{display:none}
 .kup-energy-sample div{background:#263a55}
-@media(max-width:900px){.kup-analysis-columns{grid-template-columns:1fr}.kup-analysis-col .md\:grid-cols-\[300px_1fr\]{grid-template-columns:1fr}}
+@media(max-width:900px){.kup-analysis-columns{grid-template-columns:1fr}.kup-analysis-columns .md\:grid-cols-\[300px_1fr\]{grid-template-columns:1fr}}
 
-/* v4: keep the existing palette; align the two original result columns */
-.kup-equal-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:12px}
-.kup-equal-columns>.kup-analysis-col{min-width:0;display:flex;flex-direction:column;gap:12px}
-.kup-equal-columns>.kup-analysis-col>*{width:100%;min-width:0;box-sizing:border-box}
-.kup-equal-columns>.kup-analysis-col>*:last-child{flex-grow:1}
 .kup-auto-loading{margin:24px 0;padding:22px;border:1px solid #294363;border-radius:12px;background:#101f33;color:#edf4ff;text-align:center}
-@media(max-width:900px){.kup-equal-columns{grid-template-columns:1fr}.kup-equal-columns>.kup-analysis-col>*:last-child{flex-grow:0}}
+
+.kup-mansion-card,
+.kup-cosmic-card {
+  display: grid;
+}
+.kup-mansion-card > div,
+.kup-cosmic-card > div {
+  min-width: 0;
+  background-color: #000;
+}
+.kup-mansion-card > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.kup-birth-chart {
+  display: flex;
+  flex-direction: column;
+}
+.kup-birth-chart .kup-pillars {
+  flex: 1;
+  margin-bottom: 0;
+}
+.kup-birth-chart .kup-pillars > div {
+  display: grid;
+  align-content: center;
+}
+.kup-birth-chart .kup-pillars strong span {
+  display: inline;
+  font-size: inherit;
+}
+.kup-birth-chart [data-energy="Tree"] { color: #61d98b; }
+.kup-birth-chart [data-energy="Fire"] { color: #ff6868; }
+.kup-birth-chart [data-energy="Earth"] { color: #ffd064; }
+.kup-birth-chart [data-energy="Metal"] { color: #c5ccd6; }
+.kup-birth-chart [data-energy="Water"] { color: #68b5ff; }
+
+@media (min-width: 901px) {
+  .kup-cosmic-card .space-y-4 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+  }
+  .kup-cosmic-card .space-y-4 > * {
+    margin-block: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .kup-birth-chart .kup-pillars {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .kup-birth-chart .kup-pillars > div {
+    padding: 10px;
+  }
+}

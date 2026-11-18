@@ -146,18 +146,37 @@ export default function Home() {
           {result && pillars && five && destiny && (
             <section className="result-content" aria-label="Your destiny reading">
               <div className="kup-result-heading"><p className="kup-eyebrow">YOUR BIRTH CHART · FREE READING</p><h2><Bi en="Your Natural Energy" ko="나의 타고난 기운" /></h2><p><Bi en="Your birth chart and easy-to-read energy guide" ko="태어난 날짜로 보는 기본 명식과 쉬운 풀이" /></p></div>
-              <div className="kup-analysis-columns kup-equal-columns">
+              <div className="kup-analysis-columns">
                 <div className="kup-analysis-col">
                   <article className="kup-analysis-panel"><p className="kup-eyebrow">YOUR NATURAL STRENGTH</p><h3><Bi en="Your Energy Balance" ko="나의 기운 균형" /></h3><div className="kup-sample-life"><strong>{destiny.lifeCode}</strong><p><Bi en={destiny.rarityText} ko={({"COMMON STRUCTURE":"기본적인 균형 안에 나만의 특징이 담겨 있습니다.","CELESTIAL VARIANT":"특정 기운이 두드러져 뚜렷한 특징을 보입니다.","EXTREME STRUCTURE":"강한 기운이 장점과 주의할 점을 함께 만듭니다.","RARE STRUCTURE":"한 가지 기운이 나의 성향에 큰 영향을 줍니다."} as Record<string,string>)[destiny.rarity] || "나의 기운을 살펴봅니다."} /></p></div></article>
                   <ZodiacAvatar pillar={pillars.year} result={result} />
+                </div>
+                <PlanetBirthSignature pillars={pillars} result={result} />
+                <div className="kup-mansion-card">
                   <CheonmunStarAnimal result={result} />
                 </div>
-                <div className="kup-analysis-col">
-                  <PlanetBirthSignature pillars={pillars} result={result} />
+                <div className="kup-cosmic-card">
                   <CosmicIdentity result={result} />
-                  <article className="kup-analysis-panel"><h3><Bi en="Your Birth Chart" ko="나의 타고난 기운표" /></h3><div className="kup-pillars">{["year","month","day","hour"].map(key=><div key={key}><span>{({year:"Year",month:"Month",day:"Day",hour:"Hour"} as Record<string,string>)[key]}</span><strong>{pillars[key].stem.symbol}{pillars[key].branch.symbol}</strong><small>{pillars[key].stem.element} / {pillars[key].branch.element}</small></div>)}</div></article>
-                  <article className="kup-analysis-panel"><h3><Bi en="Your Five Energies" ko="나를 이루는 다섯 기운" /></h3>{Object.entries(five).map(([name,value]:any)=><div className="kup-energy-sample" key={name}><span>{name} · {value}%</span><div><i className={energyColor[name] || "bg-blue-500"} style={{width:`${value}%`}}/></div></div>)}</article>
                 </div>
+                <article className="kup-analysis-panel kup-birth-chart">
+                  <h3><Bi en="Your Birth Chart" ko="나의 타고난 기운표" /></h3>
+                  <div className="kup-pillars">
+                    {Object.entries({ year: "Year", month: "Month", day: "Day", hour: "Hour" }).map(([key, label]) => {
+                      const { stem, branch } = pillars[key]
+                      return (
+                        <div key={key}>
+                          <span>{label}</span>
+                          <strong>
+                            <span data-energy={stem.element}>{stem.symbol}</span>
+                            <span data-energy={branch.element}>{branch.symbol}</span>
+                          </strong>
+                          <small>{stem.element} / {branch.element}</small>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </article>
+                <article className="kup-analysis-panel"><h3><Bi en="Your Five Energies" ko="나를 이루는 다섯 기운" /></h3>{Object.entries(five).map(([name,value]:any)=><div className="kup-energy-sample" key={name}><span>{name} · {value}%</span><div><i className={energyColor[name] || "bg-blue-500"} style={{width:`${value}%`}}/></div></div>)}</article>
               </div>
               <div className="kup-payment-flow">
                 <button type="button" className="kup-more-button" aria-expanded={showMore} onClick={() => setShowMore(v => !v)}>
