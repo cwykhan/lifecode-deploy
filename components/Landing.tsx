@@ -11,7 +11,7 @@ export default function Landing(p:Props){
   </header>
   <section className="hero-stage" id="discover">
    <div className="hero-visual" aria-hidden="true"><img src="/images/kupfate_MR_261019.png" alt="" width={789} height={599} fetchPriority="high"/></div>
-   <div className="sf-coordinate" aria-hidden="true">kupfate / ORIGIN EXPLORER <span>01 — 05</span></div>
+   <div className="sf-coordinate" aria-hidden="true">kupfate / DISCOVER YOURSELF <span>01 — 05</span></div>
    <div className="hero-copy">
     <div className="eyebrow"><span className="status-dot"/><Bi en="YOUR BIRTHDAY TELLS A STORY." ko="생일로 알아보는 나의 이야기."/></div>
     <h1>DISCOVER<br/><span>YOURSELF.</span><span lang="ko" className="hero-ko">나는 어떤 사람일까요?</span></h1>
@@ -22,7 +22,7 @@ export default function Landing(p:Props){
    <div className="visual-caption"><span className="caption-line"/><Bi en="EVERY BIRTHDAY IS UNIQUE." ko="사람마다 다른 나만의 이야기."/></div>
   </section>
   <section className="code-strip" id="elements" aria-label="Five energy codes / 다섯 기운의 코드">
-   <div className="code-strip-title"><Bi en={"FIVE ELEMENTS.\nYOUR SIGNATURE."} ko="나를 이루는 다섯 가지 기운"/></div>
+   <div className="code-strip-title"><Bi en={"YOUR FIVE\nELEMENTS."} ko="나를 이루는 다섯 가지 기운"/></div>
    {[["T","TREE","성장 · 확장","tree"],["F","FIRE","열정 · 표현","fire"],["E","EARTH","안정 · 축적","earth"],["M","METAL","판단 · 정제","metal"],["W","WATER","지혜 · 유연함","water"]].map(([code,en,ko,tone])=><div className={`code-token ${tone}`} key={code}><strong>{code}</strong><Bi en={en} ko={ko}/></div>)}
   </section>
   <section className="reading-section" id="reading">
