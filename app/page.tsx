@@ -19,7 +19,7 @@ import TenSpiritPlainReading from "@/components/TenSpiritPlainReading"
 import MonthField from "@/components/MonthField"
 
 const paidPlans = [
-  { id: "bronze", name: "BRONZE", price: "$5", desc: "Core reading and Useful Energy." },
+  { id: "bronze", name: "BRONZE", price: "$5", desc: "Learn about yourself and what helps you find balance." },
   { id: "silver", name: "SILVER", price: "$15", desc: "Career, balance, and hidden pattern guide." },
   { id: "gold", name: "GOLD", price: "$30", desc: "Career, wealth, relationship, and health report." },
   { id: "platinum", name: "PLATINUM", price: "$50", desc: "Full strategic kupfate blueprint." }
@@ -137,18 +137,18 @@ export default function Home() {
 
           {error && (
             <section className="mt-8 rounded-3xl border border-red-500 bg-[#302238] p-6">
-              <h2 className="text-xl font-bold text-[#72d9ff]"><Bi en="Engine Error" ko="분석 중 오류가 발생했습니다" /></h2>
+              <h2 className="text-xl font-bold text-[#72d9ff]"><Bi en="Something went wrong" ko="분석 중 오류가 발생했습니다" /></h2>
               <pre className="mt-4 whitespace-pre-wrap text-sm text-[#72d9ff]">{error}</pre>
             </section>
           )}
 
-          {!result && !error && <div className="kup-auto-loading" role="status"><Bi en="Preparing today's birth chart…" ko="오늘 날짜의 기본 명식을 계산하고 있습니다…" /></div>}
+          {!result && !error && <div className="kup-auto-loading" role="status"><Bi en="Loading today's sample reading…" ko="오늘 날짜의 예시 사주를 불러오고 있습니다…" /></div>}
           {result && pillars && five && destiny && (
             <section className="result-content" aria-label="Your destiny reading">
-              <div className="kup-result-heading"><p className="kup-eyebrow">YOUR BIRTH CHART · FREE READING</p><h2><Bi en="Your Natural Energy" ko="나의 타고난 기운" /></h2><p><Bi en="Your birth chart and easy-to-read energy guide" ko="태어난 날짜로 보는 기본 명식과 쉬운 풀이" /></p></div>
+              <div className="kup-result-heading"><p className="kup-eyebrow">YOUR FREE READING</p><h2><Bi en="Your Personality and Energy" ko="나의 성격과 기운" /></h2><p><Bi en="See what your birthday says about you." ko="생일로 나의 성격과 특징을 알아보세요." /></p></div>
               <div className="kup-analysis-columns">
                 <div className="kup-analysis-col">
-                  <article className="kup-analysis-panel"><p className="kup-eyebrow">YOUR NATURAL STRENGTH</p><h3><Bi en="Your Energy Balance" ko="나의 기운 균형" /></h3><div className="kup-sample-life"><strong>{destiny.lifeCode}</strong><p><Bi en={destiny.rarityText} ko={({"COMMON STRUCTURE":"기본적인 균형 안에 나만의 특징이 담겨 있습니다.","CELESTIAL VARIANT":"특정 기운이 두드러져 뚜렷한 특징을 보입니다.","EXTREME STRUCTURE":"강한 기운이 장점과 주의할 점을 함께 만듭니다.","RARE STRUCTURE":"한 가지 기운이 나의 성향에 큰 영향을 줍니다."} as Record<string,string>)[destiny.rarity] || "나의 기운을 살펴봅니다."} /></p></div></article>
+                  <article className="kup-analysis-panel"><p className="kup-eyebrow">ABOUT YOU</p><h3><Bi en="Your Energy Balance" ko="나의 기운 균형" /></h3><div className="kup-sample-life"><strong>{destiny.lifeCode}</strong><p><Bi en={destiny.rarityText} ko={({"COMMON STRUCTURE":"기본적인 균형 안에 나만의 특징이 담겨 있습니다.","CELESTIAL VARIANT":"특정 기운이 두드러져 뚜렷한 특징을 보입니다.","EXTREME STRUCTURE":"강한 기운이 장점과 주의할 점을 함께 만듭니다.","RARE STRUCTURE":"한 가지 기운이 나의 성향에 큰 영향을 줍니다."} as Record<string,string>)[destiny.rarity] || "나의 기운을 살펴봅니다."} /></p></div></article>
                   <ZodiacAvatar pillar={pillars.year} result={result} />
                 </div>
                 <PlanetBirthSignature pillars={pillars} result={result} />
@@ -159,7 +159,7 @@ export default function Home() {
                   <CosmicIdentity result={result} />
                 </div>
                 <article className="kup-analysis-panel kup-birth-chart">
-                  <h3><Bi en="Your Birth Chart" ko="나의 타고난 기운표" /></h3>
+                  <h3><Bi en="Your Birth Chart" ko="나의 성격과 기운표" /></h3>
                   <div className="kup-pillars">
                     {Object.entries({ year: "Year", month: "Month", day: "Day", hour: "Hour" }).map(([key, label]) => {
                       const { stem, branch } = pillars[key]
@@ -176,18 +176,18 @@ export default function Home() {
                     })}
                   </div>
                 </article>
-                <article className="kup-analysis-panel"><h3><Bi en="Your Five Energies" ko="나를 이루는 다섯 기운" /></h3>{Object.entries(five).map(([name,value]:any)=><div className="kup-energy-sample" key={name}><span>{name} · {value}%</span><div><i className={energyColor[name] || "bg-blue-500"} style={{width:`${value}%`}}/></div></div>)}</article>
+                <article className="kup-analysis-panel"><h3><Bi en="Your Five Elements" ko="나를 이루는 다섯 기운" /></h3>{Object.entries(five).map(([name,value]:any)=><div className="kup-energy-sample" key={name}><span>{name} · {value}%</span><div><i className={energyColor[name] || "bg-blue-500"} style={{width:`${value}%`}}/></div></div>)}</article>
               </div>
               <div className="kup-payment-flow">
                 <button type="button" className="kup-more-button" aria-expanded={showMore} onClick={() => setShowMore(v => !v)}>
-                  <Bi en={showMore ? "Close detailed reading" : "See my detailed destiny · Bronze $5"} ko={showMore ? "상세 안내 닫기" : "내 운명 더 자세히 보기 · Bronze $5"} />
+                  <Bi en={showMore ? "Close detailed reading" : "Get my full reading · $5"} ko={showMore ? "상세 안내 닫기" : "내 사주 자세히 보기 · $5"} />
                   <span aria-hidden="true">{showMore ? "−" : "↓"}</span>
                 </button>
                 {showMore && (
                 <div className="rounded-3xl border border-[#397cba]/50 bg-[#102039] p-8 shadow-sm">
-                  <h2 className="text-4xl font-black text-[#9cdbff]"><Bi en="Unlock Full kupfate Report" ko="더 깊이 알아보는 나의 사주" /></h2>
+                  <h2 className="text-4xl font-black text-[#9cdbff]"><Bi en="Get Your Full Reading" ko="내 사주 자세히 보기" /></h2>
 
-                  <p className="mt-4 text-lg leading-8 text-[#e4efff]"><Bi en="The free scan reveals only the surface structure. Choose a premium tier to unlock deeper interpretation." ko="무료 분석으로 기본 구조를 확인하고, 유료 리포트에서 더 자세한 해석을 살펴보세요." /></p>
+                  <p className="mt-4 text-lg leading-8 text-[#e4efff]"><Bi en="Want to learn more about yourself? Get the Bronze reading for $5." ko="나를 더 알고 싶으신가요? 5달러로 브론즈 상세 풀이를 확인하세요." /></p>
 
                   <FounderPlatinumBanner />
 
@@ -205,7 +205,7 @@ export default function Home() {
                       >
                         <p className="text-lg font-black tracking-widest text-[#e9f4ff]"><Bi en={plan.name} ko={({bronze:"브론즈",silver:"실버",gold:"골드",platinum:"플래티넘"} as Record<string,string>)[plan.id]} /></p>
                         <p className="mt-3 text-3xl font-black text-[#9cdbff]">{plan.price}</p>
-                        <p className="mt-4 text-sm leading-6 text-[#e4efff]"><Bi en={plan.desc} ko={({bronze:"핵심 해석과 용신 안내",silver:"직업·균형·내면 성향 안내",gold:"직업·재물·관계·건강 해석",platinum:"kupfate 종합 리포트"} as Record<string,string>)[plan.id]} /></p>
+                        <p className="mt-4 text-sm leading-6 text-[#e4efff]"><Bi en={plan.desc} ko={({bronze:"나의 성향과 균형에 도움이 되는 기운",silver:"직업·균형·내면 성향 안내",gold:"직업·재물·관계·건강 해석",platinum:"kupfate 종합 리포트"} as Record<string,string>)[plan.id]} /></p>
                       </button>
                     ))}
                   </div>
@@ -220,14 +220,14 @@ export default function Home() {
                     ) : (
                       <>
                         <div className="mt-5 rounded-2xl border border-[#397cba]/40 bg-[#142744] p-6 text-lg leading-9 text-[#e4efff]">
-                          <p className="font-black text-[#a6e2ff]"><Bi en="Locked Premium Sections" ko="유료 리포트에 포함된 내용" /></p>
+                          <p className="font-black text-[#a6e2ff]"><Bi en="Explore Your Reading" ko="상세 풀이 안내" /></p>
                           <ul className="mt-4 list-disc space-y-2 pl-6">
-                            <li><Bi en="Career direction and work pattern" ko="직업 방향과 일하는 방식" /></li>
-                            <li><Bi en="Wealth and money flow tendency" ko="재물과 자금 흐름의 성향" /></li>
-                            <li><Bi en="Relationship and partner dynamics" ko="관계와 배우자 성향" /></li>
-                            <li><Bi en="Health imbalance signal" ko="건강과 기운 불균형의 경향" /></li>
-                            <li><Bi en="Hidden risk and correction strategy" ko="내면의 취약점과 균형 방향" /></li>
-                            <li><Bi en="Useful Energy deep interpretation" ko="용신에 대한 심층 해석" /></li>
+                            <li><Bi en="Work and talents" ko="일과 재능" /></li>
+                            <li><Bi en="Money habits" ko="돈을 다루는 성향" /></li>
+                            <li><Bi en="Love and relationships" ko="사랑과 인간관계" /></li>
+                            <li><Bi en="Personal balance" ko="생활과 기운의 균형" /></li>
+                            <li><Bi en="Things to watch out for" ko="주의할 점과 균형을 찾는 방법" /></li>
+                            <li><Bi en="What helps you find balance" ko="나에게 도움이 되는 기운" /></li>
                           </ul>
                         </div>
 
@@ -245,7 +245,7 @@ export default function Home() {
                 <button
                   onClick={reset}
                   className="w-fit rounded-2xl border border-[#397cba]/40 bg-gradient-to-r from-yellow-500 via-amber-400 to-yellow-600 px-10 py-5 text-lg font-black tracking-widest text-[#edf6ff] shadow-sm transition-all duration-300 hover:scale-105 hover:shadow-[0_0_60px_rgba(255,215,0,0.55)]"
-                ><Bi en="✦ RE-ENTER DESTINY DATA" ko="다른 생년월일로 다시 보기" /></button>
+                ><Bi en="✦ TRY ANOTHER BIRTHDAY" ko="다른 생년월일로 다시 보기" /></button>
               </div>
             </section>
           )}
