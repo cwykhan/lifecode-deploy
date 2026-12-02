@@ -1,0 +1,8 @@
+.widget{position:fixed;right:16px;top:calc(76px + env(safe-area-inset-top,0px));z-index:40;color:#f7eedb;font-family:inherit;max-width:calc(100vw - 32px)}
+.panel{position:relative;display:flex;align-items:center;gap:12px;width:520px;max-width:100%;padding:14px;border:1px solid #aa8b50;border-radius:18px;background:linear-gradient(145deg,#102441,#10162c);box-shadow:0 8px 30px #0007;box-sizing:border-box}
+.portrait{position:relative;width:180px;height:256px;flex-shrink:0;overflow:hidden;border-radius:12px;border:1px solid #a98b51}
+.copy{min-width:0;flex:1;padding-right:10px}.copy strong{display:block;font-size:22px;color:#f4d79a}.copy small{display:block;font-size:14px;color:#c5cde1}.copy p{margin:6px 0;font-size:15px;line-height:1.55;color:#f7eedb}
+.close{position:absolute;top:4px;right:6px;color:#fff;background:transparent;border:0;font-size:22px;cursor:pointer;min-width:28px;min-height:28px}.play{border:1px solid #bd9e60;border-radius:8px;background:#dec38b;color:#172039;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer}.launcher{position:relative;width:60px;height:60px;overflow:hidden;border-radius:50%;border:2px solid #d0ae6a;background:#112342;cursor:pointer;box-shadow:0 4px 16px #0007}
+.speaking{animation:glow 1.5s ease-in-out infinite alternate}@keyframes glow{from{box-shadow:0 0 4px #c7a866}to{box-shadow:0 0 18px #e6c98c}}
+@media(max-width:600px){.widget{right:8px;top:calc(64px + env(safe-area-inset-top,0px));max-width:calc(100vw - 16px)}.panel{width:380px;padding:10px;gap:8px}.portrait{width:124px;height:190px}.copy p{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.speaking{animation:none}}
