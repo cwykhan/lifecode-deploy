@@ -122,5 +122,12 @@ export const spanishTranslations: Record<string,string> = {
   "© kupfate. Ancient Korean sky wisdom for modern life.": "© kupfate. Sabiduría astral coreana tradicional para la vida moderna.",
   "Preparing checkout...": "Preparando el pago...",
   "Pay with PayPal · $5": "Pagar con PayPal · 5 USD",
-  "Coming soon": "Próximamente"
+  "Coming soon": "Próximamente",
+  "PERSONALITY": "PERSONALIDAD",
+  "WORK & TALENT": "TRABAJO Y TALENTOS",
+  "RELATIONSHIPS": "RELACIONES",
+  "Find out what makes you unique.": "Descubre qué te hace una persona única.",
+  "Explore your talents and how you work.": "Explora tus talentos y tu forma de trabajar.",
+  "Explore how you get along with others.": "Descubre cómo te relacionas con otras personas.",
+  "Report language · English": "Idioma del informe · inglés"
 }
