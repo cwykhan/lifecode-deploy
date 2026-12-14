@@ -251,6 +251,7 @@ export default function Home() {
                       <PayPalButton plan={selectedPlan} sajuInput={result?.input} />
                     )}
                     <p className="kup-checkout-note"><Bi en="One-time payment · USD $5. Your report opens here after PayPal confirms payment." ko="1회 결제 · 미화 5달러. PayPal 결제 확인 후 이 사이트에서 리포트가 열립니다." /></p>
+                    <p className="kup-checkout-note"><Bi en="Report language · English" ko="리포트 언어 · 영어" /></p>
                     <p className="kup-checkout-birth"><Bi en="Birth details for this report" ko="결제할 리포트의 생년월일" />{result.input.year}.{String(result.input.month).padStart(2, "0")}.{String(result.input.day).padStart(2, "0")} · {String(result.input.hour).padStart(2, "0")}:{String(result.input.minute).padStart(2, "0")}</p>
                     {sampleReading && <p className="kup-checkout-note"><a href="#reading"><Bi en="This is today's sample. Enter your birthday before purchasing your personal report." ko="현재는 오늘 날짜의 예시입니다. 개인 리포트를 구매하려면 먼저 본인의 생년월일을 입력하세요." /></a></p>}
                   </div>
