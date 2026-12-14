@@ -107,6 +107,18 @@ function Avatar({ ko }: { ko: boolean }) {
     };
   }, [cancel, speak]);
 
+  useEffect(() => {
+    const focusReading = () => {
+      manuallyControlled.current = true;
+      cancel();
+      setSpeaking(false);
+      setNotice("");
+      setOpen(false);
+    };
+    window.addEventListener("kupfate-reading-focus", focusReading);
+    return () => window.removeEventListener("kupfate-reading-focus", focusReading);
+  }, [cancel]);
+
   return <aside data-sujeong-control className={styles.widget} aria-label={ko ? "AI 상담가 한수정" : "AI advisor Han Sujeong"}>
     {open ? <section className={styles.panel}>
       <button type="button" className={styles.close} aria-label={ko ? "접기" : "Minimize"} onClick={() => { stop(); setOpen(false); }}>−</button>
