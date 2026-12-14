@@ -6,7 +6,7 @@ import Bi from "@/components/BilingualText"
 import { generateDestinyExperience } from "@/lib/destinyCode"
 import PayPalButton from "@/components/PayPalButton"
 import ShareSignatureButton from "@/components/ShareSignatureButton"
-import FounderPlatinumBanner from "@/components/FounderPlatinumBanner"
+import { savedReadingInput, type ReadingInput } from "@/lib/readingSession"
 import PremiumReportView from "@/components/PremiumReportView"
 import ZodiacAvatar from "@/components/ZodiacAvatar"
 import CheonmunStarAnimal from "@/components/CheonmunStarAnimal"
@@ -53,6 +53,7 @@ export default function Home() {
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
   const [visitorCount, setVisitorCount] = useState<number>(10000)
+  const [sampleReading, setSampleReading] = useState(true)
 
 
 
@@ -81,7 +82,7 @@ export default function Home() {
     loadVisitorCount()
   }, [])
 
-  const decode = async () => {
+  const decode = async (savedInput?: ReadingInput, sample = false) => {
     setLoading(true)
     setError("")
     setShowMore(false)
@@ -89,11 +90,12 @@ export default function Home() {
     try {
       const [year, month, day] = birthDate.split("-").map(Number)
       const [hour, minute] = birthTime.split(":").map(Number)
+      const input = savedInput || { year, month, day, hour, minute, gender }
 
       const res = await fetch("/api/saju", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ year, month, day, hour, minute, gender, plan: "free" })
+        body: JSON.stringify({ ...input, plan: "free" })
       })
 
       const data = await res.json()
@@ -103,8 +105,16 @@ export default function Home() {
         return
       }
 
-      setResult({ ...data, input: { year, month, day, hour, minute, gender } })
-      localStorage.setItem("lastSajuResult", JSON.stringify({ ...data, input: { year, month, day, hour, minute, gender } }))
+      const reading = { ...data, input }
+      setResult(reading)
+      setSampleReading(sample)
+      if (!sample) {
+        try {
+          localStorage.setItem("lastSajuResult", JSON.stringify(reading))
+        } catch {
+          // Reading and checkout remain usable when browser storage is unavailable.
+        }
+      }
     } catch (e) {
       setError(String(e))
     } finally {
@@ -112,12 +122,31 @@ export default function Home() {
     }
   }
 
-  // The date field already defaults to today; use that same input for the first reading.
   useEffect(() => {
-    void decode()
-    // Run once on page load; subsequent readings are triggered by the existing form.
+    let savedInput: ReadingInput | null = null
+    try {
+      savedInput = savedReadingInput(localStorage.getItem("lastSajuResult"))
+    } catch {
+      // Fall back to a sample when browser storage is unavailable.
+    }
+    if (savedInput) {
+      setBirthDate(`${String(savedInput.year).padStart(4, "0")}-${String(savedInput.month).padStart(2, "0")}-${String(savedInput.day).padStart(2, "0")}`)
+      setBirthTime(`${String(savedInput.hour).padStart(2, "0")}:${String(savedInput.minute).padStart(2, "0")}`)
+      setGender(savedInput.gender)
+      void decode(savedInput)
+    } else {
+      void decode(undefined, true)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  useEffect(() => {
+    if (!showMore) return
+    window.dispatchEvent(new Event("kupfate-reading-focus"))
+    const section = document.getElementById("bronze-reading")
+    section?.focus({ preventScroll: true })
+    section?.scrollIntoView({ behavior: "smooth", block: "start" })
+  }, [showMore])
 
   const reset = () => {
     setResult(null)
@@ -133,7 +162,10 @@ export default function Home() {
     <main className="site-shell">
       <section>
         <div className="site-container">
-          <Landing birthDate={birthDate} birthTime={birthTime} gender={gender} loading={loading} visitorCount={visitorCount} setBirthDate={setBirthDate} setBirthTime={setBirthTime} setGender={setGender} decode={decode} />
+          <Landing birthDate={birthDate} birthTime={birthTime} gender={gender} loading={loading} visitorCount={visitorCount} setBirthDate={setBirthDate} setBirthTime={setBirthTime} setGender={setGender} decode={() => {
+            window.dispatchEvent(new Event("kupfate-reading-focus"))
+            void decode()
+          }} />
 
           {error && (
             <section className="mt-8 rounded-3xl border border-red-500 bg-[#302238] p-6">
@@ -145,7 +177,14 @@ export default function Home() {
           {!result && !error && <div className="kup-auto-loading" role="status"><Bi en="Loading today's sample reading…" ko="오늘 날짜의 예시 사주를 불러오고 있습니다…" /></div>}
           {result && pillars && five && destiny && (
             <section className="result-content" aria-label="Your destiny reading">
-              <div className="kup-result-heading"><p className="kup-eyebrow">YOUR FREE READING</p><h2><Bi en="Your Personality and Energy" ko="나의 성격과 기운" /></h2><p><Bi en="See what your birthday says about you." ko="생일로 나의 성격과 특징을 알아보세요." /></p></div>
+              <div className="kup-result-heading"><p className="kup-eyebrow">{sampleReading ? "SAMPLE READING" : "YOUR FREE READING"}</p><h2><Bi en="Your Personality and Energy" ko="나의 성격과 기운" /></h2><p><Bi en={sampleReading ? "Today's sample. Enter your birth details above for your personal reading." : "Your reading is based on the birth details below."} ko={sampleReading ? "오늘 날짜의 예시입니다. 위에 본인의 생년월일을 입력해 개인 분석을 확인하세요." : "아래 생년월일을 기준으로 분석한 결과입니다."} /></p><p className="kup-reading-details">{result.input.year}.{String(result.input.month).padStart(2, "0")}.{String(result.input.day).padStart(2, "0")} · {String(result.input.hour).padStart(2, "0")}:{String(result.input.minute).padStart(2, "0")}</p></div>
+              <aside className="kup-bronze-summary" aria-label="Bronze reading offer">
+                <div><p className="kup-eyebrow">BRONZE · $5 USD</p><h3><Bi en="Go deeper into your personal reading" ko="내 사주를 더 깊이 알아보세요" /></h3><p><Bi en="Explore your work, money patterns, relationships, and balancing energies in one personalized report." ko="일·재물 성향·관계·균형에 도움이 되는 기운을 개인별 리포트로 살펴보세요." /></p></div>
+                <button type="button" className="kup-bronze-cta" aria-expanded={showMore} aria-controls="bronze-reading" onClick={() => {
+                  setShowMore(true)
+                  document.getElementById("bronze-reading")?.scrollIntoView({ behavior: "smooth", block: "start" })
+                }}><Bi en="See Bronze details · $5" ko="브론즈 상세 보기 · $5" /></button>
+              </aside>
               <div className="kup-analysis-columns">
                 <div className="kup-analysis-col">
                   <article className="kup-analysis-panel"><p className="kup-eyebrow">ABOUT YOU</p><h3><Bi en="Your Energy Balance" ko="나의 기운 균형" /></h3><div className="kup-sample-life"><strong>{destiny.lifeCode}</strong><p><Bi en={destiny.rarityText} ko={({"COMMON STRUCTURE":"기본적인 균형 안에 나만의 특징이 담겨 있습니다.","CELESTIAL VARIANT":"특정 기운이 두드러져 뚜렷한 특징을 보입니다.","EXTREME STRUCTURE":"강한 기운이 장점과 주의할 점을 함께 만듭니다.","RARE STRUCTURE":"한 가지 기운이 나의 성향에 큰 영향을 줍니다."} as Record<string,string>)[destiny.rarity] || "나의 기운을 살펴봅니다."} /></p></div></article>
@@ -179,19 +218,17 @@ export default function Home() {
                 <article className="kup-analysis-panel"><h3><Bi en="Your Five Elements" ko="나를 이루는 다섯 기운" /></h3>{Object.entries(five).map(([name,value]:any)=><div className="kup-energy-sample" key={name}><span>{name} · {value}%</span><div><i className={energyColor[name] || "bg-blue-500"} style={{width:`${value}%`}}/></div></div>)}</article>
               </div>
               <div className="kup-payment-flow">
-                <button type="button" className="kup-more-button" aria-expanded={showMore} onClick={() => setShowMore(v => !v)}>
+                <button type="button" className="kup-more-button" aria-expanded={showMore} aria-controls="bronze-reading" onClick={() => setShowMore(v => !v)}>
                   <Bi en={showMore ? "Close detailed reading" : "Get my full reading · $5"} ko={showMore ? "상세 안내 닫기" : "내 사주 자세히 보기 · $5"} />
-                  <span aria-hidden="true">{showMore ? "−" : "↓"}</span>
                 </button>
                 {showMore && (
-                <div className="rounded-3xl border border-[#397cba]/50 bg-[#102039] p-8 shadow-sm">
-                  <h2 className="text-4xl font-black text-[#9cdbff]"><Bi en="Get Your Full Reading" ko="내 사주 자세히 보기" /></h2>
+                <div id="bronze-reading" tabIndex={-1} className="kup-bronze-detail rounded-3xl border border-[#397cba]/50 bg-[#102039] p-8 shadow-sm">
+                  <h2 className="text-4xl font-black text-[#9cdbff]"><Bi en="Your Bronze Reading · $5" ko="나의 브론즈 리포트 · $5" /></h2>
 
                   <p className="mt-4 text-lg leading-8 text-[#e4efff]"><Bi en="Want to learn more about yourself? Get the Bronze reading for $5." ko="나를 더 알고 싶으신가요? 5달러로 브론즈 상세 풀이를 확인하세요." /></p>
 
-                  <FounderPlatinumBanner />
-
-                  <div className="mt-8 grid gap-5 md:grid-cols-4">
+                  <div className="kup-bronze-purchase">
+                  <div className="mt-8 grid gap-5">
                     {paidPlans.filter(plan => plan.id === "bronze").map((plan) => (
                       <button
                         key={plan.id}
@@ -208,6 +245,14 @@ export default function Home() {
                         <p className="mt-4 text-sm leading-6 text-[#e4efff]"><Bi en={plan.desc} ko={({bronze:"나의 성향과 균형에 도움이 되는 기운",silver:"직업·균형·내면 성향 안내",gold:"직업·재물·관계·건강 해석",platinum:"kupfate 종합 리포트"} as Record<string,string>)[plan.id]} /></p>
                       </button>
                     ))}
+                    {sampleReading ? (
+                      <a href="#reading" className="kup-bronze-cta"><Bi en="Enter my birth details" ko="내 생년월일 입력하기" /></a>
+                    ) : (
+                      <PayPalButton plan={selectedPlan} sajuInput={result?.input} />
+                    )}
+                    <p className="kup-checkout-note"><Bi en="One-time payment · USD $5. Your report opens here after PayPal confirms payment." ko="1회 결제 · 미화 5달러. PayPal 결제 확인 후 이 사이트에서 리포트가 열립니다." /></p>
+                    <p className="kup-checkout-birth"><Bi en="Birth details for this report" ko="결제할 리포트의 생년월일" />{result.input.year}.{String(result.input.month).padStart(2, "0")}.{String(result.input.day).padStart(2, "0")} · {String(result.input.hour).padStart(2, "0")}:{String(result.input.minute).padStart(2, "0")}</p>
+                    {sampleReading && <p className="kup-checkout-note"><a href="#reading"><Bi en="This is today's sample. Enter your birthday before purchasing your personal report." ko="현재는 오늘 날짜의 예시입니다. 개인 리포트를 구매하려면 먼저 본인의 생년월일을 입력하세요." /></a></p>}
                   </div>
 
                   <div className="mt-8 rounded-2xl border border-[#345477] bg-[#142744] p-7">
@@ -225,17 +270,15 @@ export default function Home() {
                             <li><Bi en="Work and talents" ko="일과 재능" /></li>
                             <li><Bi en="Money habits" ko="돈을 다루는 성향" /></li>
                             <li><Bi en="Love and relationships" ko="사랑과 인간관계" /></li>
-                            <li><Bi en="Personal balance" ko="생활과 기운의 균형" /></li>
-                            <li><Bi en="Things to watch out for" ko="주의할 점과 균형을 찾는 방법" /></li>
-                            <li><Bi en="What helps you find balance" ko="나에게 도움이 되는 기운" /></li>
+                            <li><Bi en="Day Master strength and five-energy balance" ko="일간의 신강도와 오행의 균형" /></li>
+                            <li><Bi en="Useful and supporting energies" ko="나에게 도움이 되는 용신과 희신" /></li>
+                            <li><Bi en="Personal action guide" ko="개인별 실천 안내" /></li>
                           </ul>
                         </div>
 
-                        <PayPalButton plan={selectedPlan}
-                        sajuInput={result?.input}
-                        />
                         </>
                     )}
+                  </div>
                   </div>
                 </div>
 
