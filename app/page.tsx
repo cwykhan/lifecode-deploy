@@ -94,7 +94,10 @@ export default function Home() {
 
       const res = await fetch("/api/saju", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "X-Kupfate-Reading-Source": sample ? "sample" : savedInput ? "restored" : "manual"
+        },
         body: JSON.stringify({ ...input, plan: "free" })
       })
 
