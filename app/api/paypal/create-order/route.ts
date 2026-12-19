@@ -172,7 +172,7 @@ export async function POST(req: Request) {
                 return_url:
                   "https://www.kupfate.com/success",
                 cancel_url:
-                  "https://www.kupfate.com/",
+                  "https://www.kupfate.com/?checkout=cancelled",
                 user_action: "PAY_NOW"
               }
             }

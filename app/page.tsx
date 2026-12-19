@@ -1,13 +1,12 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Landing from "@/components/Landing"
 import Bi from "@/components/BilingualText"
 import { generateDestinyExperience } from "@/lib/destinyCode"
-import PayPalButton from "@/components/PayPalButton"
+import BronzeCheckout from "@/components/BronzeCheckout"
 import ShareSignatureButton from "@/components/ShareSignatureButton"
 import { savedReadingInput, type ReadingInput } from "@/lib/readingSession"
-import PremiumReportView from "@/components/PremiumReportView"
 import ZodiacAvatar from "@/components/ZodiacAvatar"
 import CheonmunStarAnimal from "@/components/CheonmunStarAnimal"
 import DestinyScore from "@/components/DestinyScore"
@@ -17,14 +16,6 @@ import PlanetBirthSignature from "@/components/PlanetBirthSignature"
 import CosmicIdentity from "@/components/CosmicIdentity"
 import TenSpiritPlainReading from "@/components/TenSpiritPlainReading"
 import MonthField from "@/components/MonthField"
-
-const paidPlans = [
-  { id: "bronze", name: "BRONZE", price: "$5", desc: "Learn about yourself and what helps you find balance." },
-  { id: "silver", name: "SILVER", price: "$15", desc: "Career, balance, and hidden pattern guide." },
-  { id: "gold", name: "GOLD", price: "$30", desc: "Career, wealth, relationship, and health report." },
-  { id: "platinum", name: "PLATINUM", price: "$50", desc: "Full strategic kupfate blueprint." }
-]
-
 
 const energyColor: Record<string, string> = {
   Tree: "bg-blue-500",
@@ -42,50 +33,35 @@ function getTodayLocalDate() {
   return `${yyyy}-${mm}-${dd}`
 }
 
+function birthFields(input: ReadingInput) {
+  const date = [input.year, input.month, input.day].map((value, index) => String(value).padStart(index === 0 ? 4 : 2, "0")).join("-")
+  const time = [input.hour, input.minute].map(value => String(value).padStart(2, "0")).join(":")
+  return { date, time }
+}
+
+function focusSection(id: string) {
+  const target = document.getElementById(id)
+  target?.focus({ preventScroll: true })
+  target?.scrollIntoView({ block: "start" })
+}
+
 export default function Home() {
-  const [birthDate, setBirthDate] = useState(getTodayLocalDate())
-  const [birthTime, setBirthTime] = useState("00:00")
-  const [gender, setGender] = useState("male")
-  const [selectedPlan, setSelectedPlan] = useState("bronze")
-  const [paidPlan, setPaidPlan] = useState("")
+  const [birthDate, setBirthDate] = useState("")
+  const [birthTime, setBirthTime] = useState("")
+  const [gender, setGender] = useState<ReadingInput["gender"]>("male")
   const [showMore, setShowMore] = useState(false)
   const [result, setResult] = useState<any>(null)
-  const [error, setError] = useState("")
+  const [error, setError] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [visitorCount, setVisitorCount] = useState<number>(10000)
   const [sampleReading, setSampleReading] = useState(true)
-
-
-
-
-  useEffect(() => {
-    const loadVisitorCount = async () => {
-      try {
-        const res = await fetch("/api/visitors", {
-          method: "POST",
-          cache: "no-store"
-        })
-
-        const data = await res.json()
-
-        if (
-          typeof data?.count === "number" &&
-          Number.isFinite(data.count)
-        ) {
-          setVisitorCount(Math.max(10000, data.count))
-        }
-      } catch {
-        setVisitorCount(10000)
-      }
-    }
-
-    loadVisitorCount()
-  }, [])
+  const [checkoutCancelled, setCheckoutCancelled] = useState(false)
+  const focusReadingResult = useRef(false)
 
   const decode = async (savedInput?: ReadingInput, sample = false) => {
     setLoading(true)
-    setError("")
+    setError(false)
     setShowMore(false)
+    if (!savedInput && !sample) setCheckoutCancelled(false)
 
     try {
       const [year, month, day] = birthDate.split("-").map(Number)
@@ -103,12 +79,13 @@ export default function Home() {
 
       const data = await res.json()
 
-      if (!res.ok || data.error) {
-        setError(JSON.stringify(data, null, 2))
+      if (!res.ok || data?.error || !data?.pillars || !data.fiveEnergy?.ratio) {
+        if (!sample) setError(true)
         return
       }
 
       const reading = { ...data, input }
+      if (!savedInput && !sample) focusReadingResult.current = true
       setResult(reading)
       setSampleReading(sample)
       if (!sample) {
@@ -118,14 +95,20 @@ export default function Home() {
           // Reading and checkout remain usable when browser storage is unavailable.
         }
       }
-    } catch (e) {
-      setError(String(e))
+    } catch {
+      if (!sample) setError(true)
     } finally {
       setLoading(false)
     }
   }
 
   useEffect(() => {
+    const url = new URL(window.location.href)
+    const cancelled = url.searchParams.get("checkout") === "cancelled"
+    if (cancelled) {
+      url.searchParams.delete("checkout")
+      window.history.replaceState(window.history.state, "", url.href)
+    }
     let savedInput: ReadingInput | null = null
     try {
       savedInput = savedReadingInput(localStorage.getItem("lastSajuResult"))
@@ -133,61 +116,88 @@ export default function Home() {
       // Fall back to a sample when browser storage is unavailable.
     }
     if (savedInput) {
-      setBirthDate(`${String(savedInput.year).padStart(4, "0")}-${String(savedInput.month).padStart(2, "0")}-${String(savedInput.day).padStart(2, "0")}`)
-      setBirthTime(`${String(savedInput.hour).padStart(2, "0")}:${String(savedInput.minute).padStart(2, "0")}`)
+      const { date, time } = birthFields(savedInput)
+      setBirthDate(date)
+      setBirthTime(time)
       setGender(savedInput.gender)
+      if (cancelled) {
+        setCheckoutCancelled(true)
+        focusReadingResult.current = true
+      }
       void decode(savedInput)
     } else {
-      void decode(undefined, true)
+      const [year, month, day] = getTodayLocalDate().split("-").map(Number)
+      void decode({ year, month, day, hour: 0, minute: 0, gender: "male" }, true)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
+    if (!result || !focusReadingResult.current) return
+    focusReadingResult.current = false
+    window.dispatchEvent(new Event("kupfate-reading-focus"))
+    focusSection("free-reading-result")
+  }, [result])
+
+  useEffect(() => {
     if (!showMore) return
     window.dispatchEvent(new Event("kupfate-reading-focus"))
-    const section = document.getElementById("bronze-reading")
-    section?.focus({ preventScroll: true })
-    section?.scrollIntoView({ behavior: "smooth", block: "start" })
+    focusSection("bronze-reading")
   }, [showMore])
+
+  const openBronze = () => {
+    if (showMore) focusSection("bronze-reading")
+    else setShowMore(true)
+  }
 
   const reset = () => {
     setResult(null)
     setShowMore(false)
-    setError("")
+    setError(false)
+    setBirthDate("")
+    setBirthTime("")
+    focusSection("birth-date")
   }
 
   const pillars = result?.pillars
   const five = result?.fiveEnergy?.ratio
   const destiny = result ? generateDestinyExperience(result) : null
+  const reading: ReadingInput | undefined = result?.input
+  const readingFields = reading ? birthFields(reading) : undefined
+  const needsRefresh = Boolean(reading && readingFields &&
+    (birthDate !== readingFields.date || birthTime !== readingFields.time || gender !== reading.gender))
 
   return (
     <main className="site-shell">
       <section>
         <div className="site-container">
-          <Landing birthDate={birthDate} birthTime={birthTime} gender={gender} loading={loading} visitorCount={visitorCount} setBirthDate={setBirthDate} setBirthTime={setBirthTime} setGender={setGender} decode={() => {
+          <Landing birthDate={birthDate} birthTime={birthTime} gender={gender} loading={loading} readingError={error} setBirthDate={setBirthDate} setBirthTime={setBirthTime} setGender={value => setGender(value === "female" ? "female" : "male")} decode={() => {
             window.dispatchEvent(new Event("kupfate-reading-focus"))
             void decode()
-          }} />
-
-          {error && (
-            <section className="mt-8 rounded-3xl border border-red-500 bg-[#302238] p-6">
-              <h2 className="text-xl font-bold text-[#72d9ff]"><Bi en="Something went wrong" ko="분석 중 오류가 발생했습니다" /></h2>
-              <pre className="mt-4 whitespace-pre-wrap text-sm text-[#72d9ff]">{error}</pre>
-            </section>
-          )}
-
-          {!result && !error && <div className="kup-auto-loading" role="status"><Bi en="Loading today's sample reading…" ko="오늘 날짜의 예시 사주를 불러오고 있습니다…" /></div>}
-          {result && pillars && five && destiny && (
+          }}>
+          {result && reading && readingFields && pillars && five && destiny && (
             <section className="result-content" aria-label="Your destiny reading">
-              <div className="kup-result-heading"><p className="kup-eyebrow">{sampleReading ? "SAMPLE READING" : "YOUR FREE READING"}</p><h2><Bi en="Your Personality and Energy" ko="나의 성격과 기운" /></h2><p><Bi en={sampleReading ? "Today's sample. Enter your birth details above for your personal reading." : "Your reading is based on the birth details below."} ko={sampleReading ? "오늘 날짜의 예시입니다. 위에 본인의 생년월일을 입력해 개인 분석을 확인하세요." : "아래 생년월일을 기준으로 분석한 결과입니다."} /></p><p className="kup-reading-details">{result.input.year}.{String(result.input.month).padStart(2, "0")}.{String(result.input.day).padStart(2, "0")} · {String(result.input.hour).padStart(2, "0")}:{String(result.input.minute).padStart(2, "0")}</p></div>
+              <div className="kup-result-heading">
+                <h2 id="free-reading-result" tabIndex={-1}><Bi en={sampleReading ? "Sample Saju reading" : "Your free Saju reading"} ko={sampleReading ? "사주 분석 예시" : "내 무료 사주 분석 결과"} es={sampleReading ? "Ejemplo de lectura Saju" : "Tu lectura Saju gratuita"} /></h2>
+                {sampleReading ? (
+                  <p><Bi en="Enter your birth details above to see your own reading." ko="위에 생년월일과 태어난 시간을 입력하면 내 분석을 볼 수 있습니다." es="Introduce tus datos de nacimiento arriba para ver tu lectura." /></p>
+                ) : (
+                  <p className="kup-reading-details">{readingFields.date.replaceAll("-", ".")} · {readingFields.time}</p>
+                )}
+              </div>
+              {checkoutCancelled && <p className="kup-flow-notice" role="status"><Bi en="You returned from PayPal. Your free reading is still here." ko="PayPal에서 돌아오셨습니다. 무료 분석 결과는 그대로입니다." es="Has vuelto de PayPal. Tu lectura gratuita sigue aquí." /></p>}
+              {!sampleReading && <>
               <aside className="kup-bronze-summary" aria-label="Bronze reading offer">
-                <div><p className="kup-eyebrow">BRONZE · $5 USD</p><h3><Bi en="Go deeper into your personal reading" ko="내 사주를 더 깊이 알아보세요" /></h3><p><Bi en="Explore work, money patterns, relationships, and balancing energies. One-time payment; report in English." ko="직업·재물 성향·관계·균형에 도움이 되는 기운을 살펴보세요. 1회 결제, 영문 리포트 제공." /></p></div>
-                <button type="button" className="kup-bronze-cta" aria-expanded={showMore} aria-controls="bronze-reading" onClick={() => {
-                  setShowMore(true)
-                  document.getElementById("bronze-reading")?.scrollIntoView({ behavior: "smooth", block: "start" })
-                }}><Bi en="See Bronze details · $5" ko="브론즈 상세 보기 · $5" /></button>
+                <div><h3><Bi en="Bronze report · $5 USD" ko="브론즈 리포트 · 미화 $5" es="Informe Bronze · $5 USD" /></h3><p><Bi en="Explore your work, relationships, and five-element balance." ko="일과 관계, 오행의 균형을 더 자세히 살펴보세요." es="Explora tu trabajo, tus relaciones y el equilibrio de los cinco elementos." /></p><p className="kup-checkout-note"><Bi en="One-time payment · English report" ko="1회 결제 · 영문 리포트" es="Pago único · Informe en inglés" /></p></div>
+                <button id="bronze-open" type="button" className="kup-bronze-cta" aria-expanded={showMore} aria-controls="bronze-reading" onClick={openBronze}><Bi en="See what’s included" ko="구성 및 결제 보기" es="Ver contenido y pago" /></button>
               </aside>
+              <BronzeCheckout reading={reading} open={showMore} needsRefresh={needsRefresh}
+                onEdit={() => focusSection("birth-date")}
+                onClose={() => {
+                  setShowMore(false)
+                  focusSection("bronze-open")
+                }} />
+              </>}
               <div className="kup-analysis-columns">
                 <div className="kup-analysis-col">
                   <article className="kup-analysis-panel"><p className="kup-eyebrow">ABOUT YOU</p><h3><Bi en="Your Energy Balance" ko="나의 기운 균형" /></h3><div className="kup-sample-life"><strong>{destiny.lifeCode}</strong><p><Bi en={destiny.rarityText} ko={({"COMMON STRUCTURE":"기본적인 균형 안에 나만의 특징이 담겨 있습니다.","CELESTIAL VARIANT":"특정 기운이 두드러져 뚜렷한 특징을 보입니다.","EXTREME STRUCTURE":"강한 기운이 장점과 주의할 점을 함께 만듭니다.","RARE STRUCTURE":"한 가지 기운이 나의 성향에 큰 영향을 줍니다."} as Record<string,string>)[destiny.rarity] || "나의 기운을 살펴봅니다."} /></p></div></article>
@@ -221,71 +231,14 @@ export default function Home() {
                 <article className="kup-analysis-panel"><h3><Bi en="Your Five Elements" ko="나를 이루는 다섯 기운" /></h3>{Object.entries(five).map(([name,value]:any)=><div className="kup-energy-sample" key={name}><span>{name} · {value}%</span><div><i className={energyColor[name] || "bg-blue-500"} style={{width:`${value}%`}}/></div></div>)}</article>
               </div>
               <div className="kup-payment-flow">
-                <button type="button" className="kup-more-button" aria-expanded={showMore} aria-controls="bronze-reading" onClick={() => setShowMore(v => !v)}>
-                  <Bi en={showMore ? "Close detailed reading" : "Get my full reading · $5"} ko={showMore ? "상세 안내 닫기" : "내 사주 자세히 보기 · $5"} />
-                </button>
-                {showMore && (
-                <div id="bronze-reading" tabIndex={-1} className="kup-bronze-detail rounded-3xl border border-[#397cba]/50 bg-[#102039] p-8 shadow-sm">
-                  <h2 className="text-4xl font-black text-[#9cdbff]"><Bi en="Your Bronze Reading · $5" ko="나의 브론즈 리포트 · $5" /></h2>
-
-                  <p className="mt-4 text-lg leading-8 text-[#e4efff]"><Bi en="Want to learn more about yourself? Get the Bronze reading for $5." ko="나를 더 알고 싶으신가요? 5달러로 브론즈 상세 풀이를 확인하세요." /></p>
-
-                  <div className="kup-bronze-purchase">
-                  <div className="mt-8 grid gap-5">
-                    {paidPlans.filter(plan => plan.id === "bronze").map((plan) => (
-                      <button
-                        key={plan.id}
-                        onClick={() => setSelectedPlan(plan.id)}
-                        className={[
-                          "rounded-2xl border p-5 text-left transition",
-                          selectedPlan === plan.id
-                            ? "border-[#397cba] bg-[#1b3451] shadow-[0_0_40px_rgba(255,215,120,0.18)]"
-                            : "border-[#345477] bg-[#142744] hover:border-[#397cba]"
-                        ].join(" ")}
-                      >
-                        <p className="text-lg font-black tracking-widest text-[#e9f4ff]"><Bi en={plan.name} ko={({bronze:"브론즈",silver:"실버",gold:"골드",platinum:"플래티넘"} as Record<string,string>)[plan.id]} /></p>
-                        <p className="mt-3 text-3xl font-black text-[#9cdbff]">{plan.price}</p>
-                        <p className="mt-4 text-sm leading-6 text-[#e4efff]"><Bi en={plan.desc} ko={({bronze:"나의 성향과 균형에 도움이 되는 기운",silver:"직업·균형·내면 성향 안내",gold:"직업·재물·관계·건강 해석",platinum:"kupfate 종합 리포트"} as Record<string,string>)[plan.id]} /></p>
-                      </button>
-                    ))}
-                    {sampleReading ? (
-                      <a href="#reading" className="kup-bronze-cta"><Bi en="Enter my birth details" ko="내 생년월일 입력하기" /></a>
-                    ) : (
-                      <PayPalButton plan={selectedPlan} sajuInput={result?.input} />
-                    )}
-                    <p className="kup-checkout-note"><Bi en="One-time payment · USD $5. Your report opens here after PayPal confirms payment." ko="1회 결제 · 미화 5달러. PayPal 결제 확인 후 이 사이트에서 리포트가 열립니다." /></p>
-                    <p className="kup-checkout-note"><Bi en="Report language · English" ko="리포트 언어 · 영어" /></p>
-                    <p className="kup-checkout-birth"><Bi en="Birth details for this report" ko="결제할 리포트의 생년월일" /><br />{result.input.year}.{String(result.input.month).padStart(2, "0")}.{String(result.input.day).padStart(2, "0")} · {String(result.input.hour).padStart(2, "0")}:{String(result.input.minute).padStart(2, "0")}</p>
-                    {sampleReading && <p className="kup-checkout-note"><a href="#reading"><Bi en="This is today's sample. Enter your birthday before purchasing your personal report." ko="현재는 오늘 날짜의 예시입니다. 개인 리포트를 구매하려면 먼저 본인의 생년월일을 입력하세요." /></a></p>}
-                  </div>
-
-                  <div className="mt-8 rounded-2xl border border-[#345477] bg-[#142744] p-7">
-                    <h3 className="text-2xl font-black text-[#a6e2ff]">
-                      <Bi en={paidPlan === selectedPlan ? `${selectedPlan.toUpperCase()} Report Unlocked` : `${selectedPlan.toUpperCase()} Report Preview`} ko={paidPlan === selectedPlan ? "구매한 리포트" : "리포트 미리보기"} />
-                    </h3>
-
-                    {paidPlan === selectedPlan ? (
-                      <PremiumReportView result={result} plan={selectedPlan} />
-                    ) : (
-                      <>
-                        <div className="mt-5 rounded-2xl border border-[#397cba]/40 bg-[#142744] p-6 text-lg leading-9 text-[#e4efff]">
-                          <p className="font-black text-[#a6e2ff]"><Bi en="Explore Your Reading" ko="상세 풀이 안내" /></p>
-                          <ul className="mt-4 list-disc space-y-2 pl-6">
-                            <li><Bi en="Work and talents" ko="일과 재능" /></li>
-                            <li><Bi en="Money habits" ko="돈을 다루는 성향" /></li>
-                            <li><Bi en="Love and relationships" ko="사랑과 인간관계" /></li>
-                            <li><Bi en="Day Master strength and five-energy balance" ko="일간의 신강도와 오행의 균형" /></li>
-                            <li><Bi en="Useful and supporting energies" ko="나에게 도움이 되는 용신과 희신" /></li>
-                            <li><Bi en="Personal action guide" ko="개인별 실천 안내" /></li>
-                          </ul>
-                        </div>
-
-                        </>
-                    )}
-                  </div>
-                  </div>
-                </div>
-
+                {sampleReading ? (
+                  <button type="button" className="kup-more-button" onClick={() => focusSection("birth-date")}>
+                    <Bi en="Start my free reading" ko="내 사주 무료 분석 시작" es="Empezar mi lectura gratis" />
+                  </button>
+                ) : (
+                  <button type="button" className="kup-more-button" aria-expanded={showMore} aria-controls="bronze-reading" onClick={openBronze}>
+                    <Bi en="See Bronze report · $5" ko="브론즈 리포트 보기 · $5" es="Ver informe Bronze · $5" />
+                  </button>
                 )}
                 <ShareSignatureButton result={result} />
 
@@ -296,6 +249,7 @@ export default function Home() {
               </div>
             </section>
           )}
+          </Landing>
 
           <footer className="site-footer">
             <div className="flex justify-center gap-6">
