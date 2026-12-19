@@ -417,15 +417,15 @@ body { background: var(--kf-night); color: var(--kf-ivory); }
 .kup-more-button:focus-visible{outline:3px solid #70c9ff;outline-offset:3px}
 @media(max-width:600px){.kup-preview-grid{grid-template-columns:1fr}}
 
-/* Screenshot-aligned desktop composition: black astronomy hero + purple form */
+/* Desktop composition: astronomy hero and birth details form */
 .kup-top-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.13fr);gap:24px;align-items:stretch;margin:20px 0 18px}
 .kup-top-grid .hero-stage{min-height:610px;margin:0;border:1px solid #24364b;overflow:hidden}
 .kup-top-grid .reading-section{margin:0;display:flex;align-items:center;justify-content:center;padding:18px 0;background:#0c1829}
 .kup-top-grid .reading-heading{display:none}
-.kup-top-grid .reading-card{width:100%;max-width:none;background:#9863f4;border:1px solid #b391ff;box-shadow:0 15px 42px #0007;color:white}
+.kup-top-grid .reading-card{width:100%;max-width:none;background:#101f33;border:1px solid #294363;box-shadow:0 15px 42px #0007;color:white}
 .kup-top-grid .card-topline,.kup-top-grid .field-label{color:#fff}
 .kup-top-grid .reading-card input{background:#101b2e;color:#fff}
-.kup-top-grid .gender-options button[aria-pressed=true]{background:#aa79f5;border-color:#e5c8ff}
+.kup-top-grid .gender-options button[aria-pressed=true]{background:#223e5d;border-color:#78c8ff;color:#edf4ff}
 .kup-top-grid .reading-submit{background:linear-gradient(110deg,#fff1d2,#e2c78c,#d7edf1);color:#142032}
 .kup-sample-result{background:#101f33;color:#edf4ff;border:1px solid #294363;border-radius:14px;padding:clamp(18px,3vw,38px);margin:20px 0 35px}
 .kup-sample-heading{display:flex;justify-content:space-between;gap:15px;align-items:start;margin-bottom:20px}
