@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { randomUUID } from "node:crypto"
+import { dodoConfig } from "@/lib/server/dodo"
 import { redisCommand } from "@/lib/server/redis"
 
 export const runtime = "nodejs"
@@ -72,6 +73,10 @@ function validSajuInput(value: unknown): value is SajuInput {
 }
 
 export async function POST(req: Request) {
+  if (dodoConfig()) {
+    return NextResponse.json({ error: "Use card checkout for new orders" }, { status: 410 })
+  }
+
   const clientId = process.env.PAYPAL_CLIENT_ID
   const secret = process.env.PAYPAL_CLIENT_SECRET
 
