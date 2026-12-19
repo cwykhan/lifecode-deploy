@@ -687,25 +687,108 @@ body { background: var(--kf-night); color: var(--kf-ivory); }
 }
 
 .kup-bronze-cta:focus-visible,
-.kup-bronze-detail:focus-visible {
+.kup-flow-link:focus-visible,
+.kup-bronze-detail:focus-visible,
+#free-reading-result:focus-visible {
   outline: 3px solid #a6e2ff;
   outline-offset: 4px;
 }
 
 .kup-bronze-detail {
   scroll-margin-top: 24px;
+  margin: 0 0 24px;
+  padding: clamp(16px, 4vw, 28px);
+  border: 1px solid #397cba;
+  border-radius: 12px;
+  background: #102039;
+}
+
+#reading,
+#birth-date,
+#free-reading-result {
+  scroll-margin-top: 24px;
+}
+
+.kup-checkout-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.kup-checkout-header h2 {
+  color: #a6e2ff;
+  font-size: clamp(1.35rem, 4vw, 1.8rem);
+  font-weight: 700;
 }
 
 .kup-bronze-purchase {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
   align-items: start;
 }
 
-.kup-bronze-purchase > div:first-child > button {
-  margin-top: 0;
+.kup-report-contents {
+  display: grid;
+  gap: 10px;
+  list-style: disc;
+  padding-left: 20px;
+  margin-top: 12px;
+  color: #e4efff;
+  line-height: 1.5;
+}
+
+.kup-checkout-order {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid #345477;
+  border-radius: 10px;
+  background: #142744;
+}
+
+.kup-checkout-price {
+  color: #e9f4ff;
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.kup-paypal-action > button {
   width: 100%;
+}
+
+.kup-paypal-action > button:disabled {
+  opacity: .7;
+  cursor: wait;
+}
+
+.kup-flow-link {
+  width: fit-content;
+  min-height: 44px;
+  color: #a6e2ff;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.kup-flow-error,
+.kup-flow-notice {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid #b66b74;
+  border-radius: 8px;
+  color: #ffe0e4;
+  background: #381f31;
+  line-height: 1.5;
+}
+
+.kup-flow-notice {
+  color: #d5edff;
+  background: #122b41;
+  border-color: #397cba;
 }
 
 .kup-checkout-note,
@@ -713,6 +796,11 @@ body { background: var(--kf-night); color: var(--kf-ivory); }
   font-size: .875rem;
   line-height: 1.7;
   color: #c5d9f0;
+}
+
+.kup-checkout-birth strong {
+  display: block;
+  color: #e9f4ff;
 }
 
 .kup-checkout-birth {
@@ -737,10 +825,12 @@ body { background: var(--kf-night); color: var(--kf-ivory); }
 
   .kup-bronze-purchase {
     grid-template-columns: 1fr;
-    gap: 0;
+    gap: 16px;
   }
 
-  .kup-bronze-detail h2 {
-    font-size: 1.75rem;
+  .reading-card input,
+  .reading-card .gender-options button {
+    min-height: 44px;
+    font-size: 1rem;
   }
 }
