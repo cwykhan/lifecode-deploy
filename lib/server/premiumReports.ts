@@ -289,8 +289,8 @@ ${outputRelation}
 In traditional five-element interpretation, Output
 represents the expression of skills, ideas, and work.
 
-For your chart, consider how your accumulated knowledge
-can be translated into practical and repeatable results.
+Reflection prompt: Which skill do people already ask you
+for help with? Try using it in one repeatable task this week.
 
 06. WEALTH PATTERN
 
@@ -304,7 +304,8 @@ your Day Master.
 This symbolic relationship can be used to reflect on
 resource management, responsibility, and decision-making.
 
-It is not a prediction of investment returns or income.
+Reflection prompt: Which regular expense still serves
+your priorities, and which one would you revisit?
 
 07. RELATIONSHIPS AND RESPONSIBILITY
 
@@ -317,8 +318,9 @@ In traditional interpretation, this relationship is
 associated with responsibility, expectations, rules,
 and boundaries.
 
-Relationship compatibility and specific events require
-additional analysis beyond element proportions alone.
+Reflection prompt: Where would naming an expectation or
+setting a clearer boundary make a conversation easier?
+This section does not assess compatibility.
 
 08. PERSONAL ACTION GUIDE
 
@@ -345,8 +347,9 @@ K-UPFATE Strength Engine v5
 Five-Energy Ratio Model
 Useful-Energy Engine
 
-This report uses a traditional interpretive framework.
-Its predictions are not scientifically validated.
+This report uses a traditional Korean Saju framework
+for entertainment and personal reflection. It does not
+forecast specific events or outcomes.
 `.trim()
 }
 

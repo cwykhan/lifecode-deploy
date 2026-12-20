@@ -36,6 +36,12 @@ export default function BronzeCheckout({
             <li><Bi en="Love and relationships" ko="사랑과 인간관계" es="Amor y relaciones" /></li>
             <li><Bi en="Five-element balance and a personal action guide" ko="오행의 균형과 개인별 실천 안내" es="Equilibrio de los cinco elementos y guía personal" /></li>
           </ul>
+          <details className="mt-4 rounded-lg border border-[#345477] px-4 py-2">
+            <summary className="cursor-pointer py-2 text-[#a6e2ff]"><Bi
+              en="Read a Bronze sample" ko="브론즈 리포트 예시 보기" es="Ver una muestra de Bronze" /></summary>
+            <p className="kup-checkout-note mt-2">Career and Expression</p>
+            <p className="mt-1 text-[#e4efff]">In traditional five-element interpretation, Output represents the expression of skills, ideas, and work. Reflection prompt: Which skill do people already ask you for help with? Try using it in one repeatable task this week.</p>
+          </details>
         </div>
         <div className="kup-checkout-order">
           <p className="kup-checkout-price">$5 USD</p>
