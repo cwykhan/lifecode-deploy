@@ -44,7 +44,7 @@ export default function BronzeCheckout({
             <summary className="cursor-pointer py-2 text-[#a6e2ff]"><Bi
               en="Read a Bronze sample" ko="브론즈 리포트 예시 보기" es="Ver una muestra de Bronze" /></summary>
             <p className="kup-checkout-note mt-2">Career and Expression</p>
-            <p className="mt-1 text-[#e4efff]">In traditional five-element interpretation, Output represents the expression of skills, ideas, and work. For your chart, consider how your accumulated knowledge can be translated into practical and repeatable results.</p>
+            <p className="mt-1 text-[#e4efff]">In traditional five-element interpretation, Output represents the expression of skills, ideas, and work. Reflection prompt: Which skill do people already ask you for help with? Try using it in one repeatable task this week.</p>
           </details>
         </div>
         <div className="kup-checkout-order">

@@ -6,6 +6,19 @@ import Bi from "@/components/BilingualText"
 type State = { status: "pending" | "unavailable" | "missing" } |
   { status: "confirmed"; report: string; test: boolean }
 
+export function BronzePurchaseHelp() {
+  return (
+    <div className="mt-5 space-y-1 text-sm leading-relaxed text-[#b3cce5]">
+      <p><Bi en="Already paid? Don’t pay again." ko="이미 결제하셨나요? 다시 결제하지 마세요." es="¿Ya pagaste? No vuelvas a pagar." /></p>
+      <a className="kup-flow-link inline-flex items-center" href="mailto:janus101@live.co.kr?subject=Bronze%20report%20help"><Bi
+        en="Contact support about your purchase" ko="결제 및 리포트 문의" es="Contactar con soporte sobre tu compra" /></a>
+      <p><Bi en="Include the payment reference from your receipt, not card or birth details."
+        ko="카드 정보나 출생 정보는 보내지 마시고, 영수증의 결제 참조번호만 알려 주세요."
+        es="Incluye la referencia de pago de tu recibo, no los datos de tu tarjeta o nacimiento." /></p>
+    </div>
+  )
+}
+
 export default function DodoReport({ id }: { id: string }) {
   const [state, setState] = useState<State>({ status: "pending" })
   const [retry, setRetry] = useState(0)
@@ -67,5 +80,6 @@ export default function DodoReport({ id }: { id: string }) {
       type="button" className="kup-bronze-cta mt-4" onClick={() => { setChecking(true); setRetry(retry + 1) }}>
       <Bi en="Check payment again" ko="결제 다시 확인" es="Volver a comprobar el pago" />
     </button>}
+    {!checking && <BronzePurchaseHelp />}
   </>
 }
