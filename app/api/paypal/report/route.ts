@@ -1,9 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
-import { execFileSync } from "node:child_process"
-import path from "node:path"
 
 import { redisCommand } from "@/lib/server/redis"
-import { getBronzeReport } from "@/lib/server/premiumReports"
+import { buildBronzeReport } from "@/lib/server/buildBronzeReport"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -101,36 +99,7 @@ export async function POST(request: NextRequest) {
       return fail("Saju input not found", 404)
     }
 
-    const scriptPath = path.join(
-      process.cwd(),
-      "engine",
-      "node",
-      "runSajuEngine.js"
-    )
-
-    const output = execFileSync(
-      process.execPath,
-      [
-        scriptPath,
-        String(input.year),
-        String(input.month),
-        String(input.day),
-        String(input.hour),
-        String(input.minute)
-      ],
-      {
-        encoding: "utf8",
-        timeout: 15000,
-        maxBuffer: 1024 * 1024
-      }
-    )
-
-    const result = {
-      ...JSON.parse(output),
-      input
-    }
-
-    const report = getBronzeReport(result)
+    const { result, report } = buildBronzeReport(input)
 
     return NextResponse.json(
       {
