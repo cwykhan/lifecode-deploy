@@ -22,13 +22,19 @@ export function dodoConfig(): DodoConfig | null {
   const apiKey = process.env.DODO_PAYMENTS_API_KEY
   const webhookKey = process.env.DODO_PAYMENTS_WEBHOOK_KEY
   const productId = process.env.DODO_BRONZE_PRODUCT_ID
-  const origin = process.env.DODO_CHECKOUT_ORIGIN || "https://www.kupfate.com"
+  const configuredOrigin = process.env.DODO_CHECKOUT_ORIGIN
+  const origin = configuredOrigin || "https://www.kupfate.com"
   if ((mode !== "live_mode" && mode !== "test_mode") ||
       !apiKey || !webhookKey || !productId || !/^pdt_[a-zA-Z0-9_-]+$/.test(productId)) return null
 
   try {
     const url = new URL(origin)
-    const loopback = mode === "test_mode" && (url.hostname === "127.0.0.1" || url.hostname === "localhost")
+    const isTest = mode === "test_mode"
+    const hostname = url.hostname.replace(/\.$/, "")
+    const productionHost = hostname === "kupfate.com" || hostname === "www.kupfate.com"
+    if (isTest && (!configuredOrigin || productionHost)) return null
+
+    const loopback = isTest && (hostname === "127.0.0.1" || hostname === "localhost")
     if (url.origin !== origin || (url.protocol !== "https:" && !loopback)) return null
     return { mode, apiKey, webhookKey, productId, origin }
   } catch {
