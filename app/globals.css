@@ -820,3 +820,30 @@ body { background: var(--kf-night); color: var(--kf-ivory); }
     font-size: 1rem;
   }
 }
+
+/* Phone layout and standalone launch */
+@media(max-width:760px){
+ .site-shell .site-container{width:100%;max-width:100%;box-sizing:border-box;padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right));padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+ .site-shell .site-header{height:auto;min-height:68px;flex-wrap:wrap;gap:6px;padding-block:10px}
+ .site-shell .site-header nav{display:flex;gap:4px}
+ .site-header nav a:not(.nav-reading){display:none}
+ .site-shell .site-header .nav-reading{display:flex;align-items:center;min-height:44px;padding:6px 12px;letter-spacing:.4px;font-size:11px}
+ .site-shell .reading-section,.site-shell .result-content,.site-shell .reading-card,.site-shell .kup-analysis-col{min-width:0;width:100%;box-sizing:border-box}
+ .site-shell .reading-card{padding:18px 14px;border-radius:20px}
+ .site-shell .form-fields{grid-template-columns:minmax(0,1fr);gap:16px}
+ .site-shell .form-fields>*{min-width:0;margin-inline:0}
+ .site-shell .reading-card :is(input,select){box-sizing:border-box;width:100%;max-width:100%;min-width:0;font-size:16px;min-height:50px}
+ .site-shell :is(.reading-submit,.kup-more-button,.kup-bronze-cta,.gender-options button){min-height:48px;touch-action:manipulation;white-space:normal}
+ .site-shell .kup-analysis-columns,.site-shell .kup-bronze-purchase{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+ .site-shell .kup-analysis-panel{padding:16px;overflow-wrap:anywhere}
+ .site-shell .kup-payment-flow{display:flex;flex-wrap:wrap;gap:10px}
+ .site-shell .kup-payment-flow>*{flex:1 1 100%;max-width:100%}
+ .site-shell .site-footer>div{flex-wrap:wrap;gap:12px}
+ #reading,#free-reading-result,#bronze-open{scroll-margin-top:78px}
+ .site-shell .kup-result-heading{display:flex;flex-wrap:wrap;gap:8px}
+ .site-shell .kup-result-heading>*{min-width:0;overflow-wrap:anywhere}
+ .site-shell .site-header .brand{font-size:21px}
+ .site-shell .site-footer a{display:inline-flex;align-items:center;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}.site-shell *{animation:none!important;transition:none!important}}
+

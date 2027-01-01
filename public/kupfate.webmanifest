@@ -1,0 +1,26 @@
+{
+  "name": "Kupfate · Korean Saju",
+  "short_name": "Kupfate",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#030509",
+  "theme_color": "#030509",
+  "icons": [
+    {
+      "src": "/kup-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/kup-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Free reading",
+      "url": "/#reading"
+    }
+  ]
+}
